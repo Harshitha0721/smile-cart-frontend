@@ -1,3 +1,16 @@
 {
-  "helloWorld": "Hello World"
+  "buyNow": "Buy now",
+  "itemCount_one": "({{count}} item)",
+  "itemCount_other": "({{count}} items)",
+  "totalMrp": "Total MRP: <typography>${{mrp}}</typography>",
+  "totalDiscounts": "Total discounts: <span>${{discounts}} ({{discountPercentage}}%)</span>",
+  "offerPrice": "Total offer price: <span>${{offerPrice}}</span>",
+  "myCart": "My Cart",
+  "emptyCart": "Your cart is empty!",
+  "productUnavailable": "{{name}} is no longer available and has been removed from cart",
+  "mrp": "MRP: ${{mrp}}",
+  "productOfferPrice": "Offer price: ${{offerPrice}}",
+  "yesRemove": "Yes, remove",
+  "removeItem": "Remove item?",
+  "removeConfirmation": "You are removing <strong>{{name}}</strong> from cart. Do you want to continue?"
 }

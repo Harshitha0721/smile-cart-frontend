@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-import productsApi from "apis/products";
+import productsApi from "apis/product";
 import AddToCart from "components/commons/AddToCart";
 import useSelectedQuantity from "components/hooks/useSelectedQuantity";
 import { Typography, Button } from "neetoui";
