@@ -35,7 +35,15 @@ const Product = () => {
 
   if (isLoading) return <PageLoader />;
 
-  const { name, description, imageUrls, imageUrl, mrp, offerPrice } = product;
+  const {
+    name,
+    description,
+    imageUrls,
+    imageUrl,
+    mrp,
+    offerPrice,
+    availableQuantity,
+  } = product;
   const totalDiscount = mrp - offerPrice;
   const discountPercentage = ((totalDiscount / mrp) * 100).toFixed(1);
 
@@ -61,7 +69,7 @@ const Product = () => {
           <Typography className="font-semibold text-green-600">
             {discountPercentage}% off
           </Typography>
-          <AddToCart {...{ slug }} />
+          <AddToCart {...{ availableQuantity, slug }} />
         </div>
       </div>
     </div>
