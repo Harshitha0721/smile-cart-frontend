@@ -1,6 +1,6 @@
 import { QUERY_KEYS } from "constants/query";
 
-import productsApi from "apis/products";
+import productsApi from "apis/product";
 import { useQuery } from "react-query";
 
 export const useShowProduct = slug =>
@@ -13,4 +13,5 @@ export const useFetchProducts = params =>
   useQuery({
     queryKey: [QUERY_KEYS.PRODUCTS, params],
     queryFn: () => productsApi.fetch(params),
+    keepPreviousData: true,
   });

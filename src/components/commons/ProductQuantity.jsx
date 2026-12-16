@@ -8,12 +8,13 @@ import { Button, Input, Toastr } from "neetoui";
 
 const ProductQuantity = ({ slug }) => {
   const { selectedQuantity, setSelectedQuantity } = useSelectedQuantity(slug);
-  const parsedSelectedQuantity = parseInt(selectedQuantity) || 0;
-  const isNotValidQuantity = parsedSelectedQuantity >= availableQuantity;
   const countInputFocus = useRef(null);
 
   const { data: product = {} } = useShowProduct(slug);
   const { availableQuantity } = product;
+
+  const parsedSelectedQuantity = parseInt(selectedQuantity) || 0;
+  const isNotValidQuantity = parsedSelectedQuantity >= availableQuantity;
 
   const handleSetCount = event => {
     const { value } = event.target;
