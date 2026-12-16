@@ -12,5 +12,10 @@
   "productOfferPrice": "Offer price: ${{offerPrice}}",
   "yesRemove": "Yes, remove",
   "removeItem": "Remove item?",
-  "removeConfirmation": "You are removing <strong>{{name}}</strong> from cart. Do you want to continue?"
+  "removeConfirmation": "You are removing <strong>{{name}}</strong> from cart. Do you want to continue?",
+  "title": "Smile Cart",
+  "pageTitle": "{{title}} | Smile Cart",
+  "cart": {
+    "title": "My cart"
+  }
 }

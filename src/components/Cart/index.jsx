@@ -13,6 +13,9 @@ import useCartItemsStore from "stores/useCartItemsStore";
 import PriceCard from "./PriceCard";
 import ProductCard from "./ProductCard";
 
+import i18n from "../../common/i18n";
+import withTitle from "../../utils/withTitle";
+
 const Cart = () => {
   const { t } = useTranslation();
   const { cartItems, setSelectedQuantity } = useCartItemsStore.pick();
@@ -85,4 +88,4 @@ const Cart = () => {
   );
 };
 
-export default Cart;
+export default withTitle(Cart, i18n.t("cart.title"));
