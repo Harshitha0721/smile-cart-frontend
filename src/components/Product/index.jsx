@@ -1,10 +1,8 @@
-import { useEffect, useState } from "react";
-
-import productsApi from "apis/product";
 import AddToCart from "components/commons/AddToCart";
-import useSelectedQuantity from "components/hooks/useSelectedQuantity";
+import { useShowProduct } from "hooks/reactQuery/useProductsApi";
+import useSelectedQuantity from "hooks/useSelectedQuantity";
 import { Typography, Button } from "neetoui";
-import { append, isNotNil } from "ramda";
+import { isNotNil } from "ramda";
 import { Helmet } from "react-helmet";
 import { useTranslation } from "react-i18next";
 import { useParams } from "react-router-dom";
@@ -15,27 +13,10 @@ import Carousel from "./Carousel";
 import { Header, PageNotFound, PageLoader } from "../commons";
 
 const Product = () => {
-  const [product, setProduct] = useState({});
-  const [isLoading, setIsLoading] = useState(true);
-  const [isError, setIsError] = useState(false);
   const { slug } = useParams();
   const { selectedQuantity, setSelectedQuantity } = useSelectedQuantity(slug);
   const { t } = useTranslation();
-
-  const fetchProduct = async () => {
-    try {
-      const product = await productsApi.show(slug);
-      setProduct(product);
-    } catch {
-      setIsError(true);
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    fetchProduct();
-  }, []);
+  const { data: product = {}, isLoading, isError } = useShowProduct(slug);
 
   if (isError) return <PageNotFound />;
 
@@ -64,10 +45,7 @@ const Product = () => {
           <div className="w-2/5">
             <div className="flex justify-center gap-16">
               {isNotNil(imageUrls) ? (
-                <Carousel
-                  imageUrls={append(imageUrl, imageUrls)}
-                  title={name}
-                />
+                <Carousel />
               ) : (
                 <img alt={name} className="w-48" src={imageUrl} />
               )}
