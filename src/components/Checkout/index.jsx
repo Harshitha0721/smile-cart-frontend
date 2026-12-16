@@ -1,25 +1,78 @@
+import { useRef, useState } from "react";
+
 import { PageLoader } from "components/commons";
-import { useFetchCountries } from "hooks/reactQuery/useCheckoutApi";
+import {
+  useFetchCountries,
+  useCreateOrder,
+} from "hooks/reactQuery/useCheckoutApi";
+import { useFetchCartProducts } from "hooks/reactQuery/useProductsApi";
 import i18n from "i18next";
 import { LeftArrow } from "neetoicons";
-import { Typography } from "neetoui";
+import { Typography, Checkbox } from "neetoui";
 import { Form as NeetoUIForm } from "neetoui/formik";
+import { keys } from "ramda";
 import { useTranslation } from "react-i18next";
 import { useHistory } from "react-router-dom";
+import routes from "routes";
+import useCartItemsStore from "stores/useCartItemsStore";
+import { setToLocalStorage, getFromLocalStorage } from "utils/storage";
 import withTitle from "utils/withTitle";
 
-import { CHECKOUT_FORM_INITIAL_VALUES } from "./constants";
+import {
+  CHECKOUT_FORM_INITIAL_VALUES,
+  CHECKOUT_FORM_VALIDATION_SCHEMA,
+  CHECKOUT_LOCAL_STORAGE_KEY,
+} from "./constants";
 import Form from "./Form";
+import Items from "./Items";
 
 const Checkout = () => {
   const { t } = useTranslation();
-
+  const [isSubmitDisabled, setIsSubmitDisabled] = useState(false);
+  const { cartItems, clearCart } = useCartItemsStore.pick();
+  const timerRef = useRef(null);
+  const checkboxRef = useRef(null);
   const history = useHistory();
+  const { isLoading: isLoadingProducts } = useFetchCartProducts(
+    keys(cartItems)
+  );
+  const { isLoading: isLoadingCountries } = useFetchCountries();
+  const { mutate: createOrder } = useCreateOrder();
+  const checkoutFormData = getFromLocalStorage(CHECKOUT_LOCAL_STORAGE_KEY);
 
-  const { isLoading } = useFetchCountries();
+  const isLoading = isLoadingProducts || isLoadingCountries;
+
+  const redirectToHome = () => {
+    timerRef.current = setTimeout(() => {
+      history.push(routes.root);
+      clearCart();
+    }, 1500);
+  };
 
   const handleRedirect = () => {
-    history.goBack();
+    if (timerRef.current) {
+      history.push(routes.root);
+      clearCart();
+      clearTimeout(timerRef.current);
+    } else {
+      history.goBack();
+    }
+  };
+
+  const handleSubmit = values => {
+    const dataToPersist = checkboxRef.current.checked ? values : null;
+    setIsSubmitDisabled(true);
+
+    createOrder(
+      { payload: values },
+      {
+        onSuccess: () => {
+          setToLocalStorage(CHECKOUT_LOCAL_STORAGE_KEY, dataToPersist);
+          redirectToHome();
+        },
+        onError: () => setIsSubmitDisabled(false),
+      }
+    );
   };
 
   if (isLoading) return <PageLoader />;
@@ -28,7 +81,9 @@ const Checkout = () => {
     <NeetoUIForm
       formProps={{ noValidate: true }}
       formikProps={{
-        initialValues: CHECKOUT_FORM_INITIAL_VALUES,
+        initialValues: checkoutFormData || CHECKOUT_FORM_INITIAL_VALUES,
+        validationSchema: CHECKOUT_FORM_VALIDATION_SCHEMA,
+        onSubmit: handleSubmit,
       }}
     >
       <div className="flex space-x-4">
@@ -50,9 +105,16 @@ const Checkout = () => {
           </div>
           <div className="mt-8 space-y-4">
             <Form />
+            <Checkbox
+              defaultChecked
+              label={t("saveInformationForNextTime")}
+              ref={checkboxRef}
+            />
           </div>
         </div>
-        <div className="neeto-ui-bg-gray-300 h-screen w-1/2 pt-10">{}</div>
+        <div className="neeto-ui-bg-gray-300 h-screen w-1/2 pt-10">
+          <Items {...{ isSubmitDisabled }} />
+        </div>
       </div>
     </NeetoUIForm>
   );
